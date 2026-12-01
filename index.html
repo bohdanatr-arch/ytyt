@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone box — Your Chance to Win Prizes!</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter та Montserrat для акцентів -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Підключення Tone.js для приємних звукових ефектів -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            /* М'який пастельно-лавандовий градієнт як на відео */
+            background: radial-gradient(circle at 20% 20%, #fdfcfb 0%, #f3e7e9 30%, #e3eeff 65%, #d499f7 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .font-display {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* 3D Сцена та перспектива */
+        .scene-container {
+            perspective: 1200px;
+        }
+
+        /* Анімація левітації коробки до відкриття */
+        @keyframes floatBox {
+            0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+            50% { transform: translateY(-16px) rotate(-2deg) scale(1.02); }
+        }
+
+        /* Анімація тремтіння перед відкриттям */
+        @keyframes shakeAnticipation {
+            0% { transform: scale(1) rotate(-4deg); }
+            25% { transform: scale(0.85) rotate(-8deg); }
+            50% { transform: scale(0.75) rotate(6deg); }
+            75% { transform: scale(0.82) rotate(-6deg); }
+            100% { transform: scale(0.72) rotate(0deg); }
+        }
+
+        .box-floating {
+            animation: floatBox 3.8s ease-in-out infinite;
+        }
+
+        .box-shaking {
+            animation: shakeAnticipation 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+        }
+
+        /* Стан відкритої коробки */
+        .box-opened .box-base {
+            transform: translateY(140px) rotate(-10deg) scale(0.7);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .box-opened .box-lid {
+            transform: translateY(-230px) translateX(45px) rotate(24deg) scale(0.7);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .box-opened .box-floor-shadow {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        /* Поява призів (iPhone & AirPods) */
+        .prizes-wrapper {
+            opacity: 0;
+            transform: translateY(80px) scale(0.4);
+            transition: all 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .box-opened .prizes-wrapper {
+            opacity: 1;
+            transform: translateY(-15px) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Плавне левітування призів після вильоту */
+        @keyframes floatPrizes {
+            0%, 100% { transform: translateY(-15px) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(1deg); }
+        }
+
+        .prizes-floating {
+            animation: floatPrizes 4s ease-in-out infinite;
+            animation-delay: 0.85s;
+        }
+
+        /* Об'ємні тіні та бліки для 3D ефекту коробки */
+        .gift-base-gradient {
+            background: linear-gradient(135deg, #8b3dff 0%, #6d18f5 55%, #4c0bce 100%);
+            box-shadow: 
+                inset 6px 6px 16px rgba(255, 255, 255, 0.45),
+                inset -10px -12px 24px rgba(34, 0, 88, 0.55),
+                0 25px 45px -10px rgba(98, 22, 219, 0.45);
+        }
+
+        .gift-lid-gradient {
+            background: linear-gradient(135deg, #9852ff 0%, #7422f7 60%, #550fd6 100%);
+            box-shadow: 
+                inset 4px 4px 12px rgba(255, 255, 255, 0.55),
+                inset -6px -8px 16px rgba(38, 0, 99, 0.5),
+                0 14px 25px rgba(45, 7, 110, 0.35);
+        }
+
+        .ribbon-orange {
+            background: linear-gradient(135deg, #ffb347 0%, #ff8c1a 50%, #e06300 100%);
+            box-shadow: 
+                inset 2px 2px 6px rgba(255, 255, 255, 0.6),
+                inset -2px -3px 6px rgba(150, 50, 0, 0.4);
+        }
+
+        /* Внутрішнє світіння відкритої коробки */
+        .box-inner-glow {
+            background: linear-gradient(180deg, #ffbe76 0%, #ff7979 100%);
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Glassmorphism картки */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(109, 24, 245, 0.12);
+        }
+
+        /* Реалістичні тіні для фотографій призів */
+        .prize-photo-shadow {
+            filter: drop-shadow(0 20px 28px rgba(45, 10, 105, 0.28));
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen text-slate-900">
+
+    <!-- Canvas для феєрверку конфетті -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <!-- Верхня навігація -->
+    <header class="relative z-30 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl gift-base-gradient flex items-center justify-center text-white font-display font-black text-lg shadow-lg">
+                P
+            </div>
+            <span class="font-display font-black text-lg sm:text-xl tracking-tight bg-gradient-to-r from-violet-700 to-fuchsia-600 bg-clip-text text-transparent">
+                Phone box
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="soundToggleBtn" title="Toggle sound" class="p-2.5 rounded-2xl glass-panel hover:bg-white/90 transition active:scale-95 text-violet-700">
+                <svg id="soundIconOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="soundIconOff" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+            <button id="openRulesBtn" class="px-4 py-2.5 rounded-2xl glass-panel hover:bg-white/90 transition text-sm font-semibold text-violet-900 active:scale-95">
+                Giveaway Rules
+            </button>
+        </div>
+    </header>
+
+    <!-- Головна інтерактивна 3D-сцена -->
+    <main class="relative z-20 flex-1 flex flex-col items-center justify-center px-4 py-4 sm:py-6">
+        
+        <!-- Статус-бейдж зверху -->
+        <div id="statusBadge" class="mb-4 sm:mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-semibold text-violet-800 shadow-sm transition-all duration-300">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+            <span>Tap the box to reveal your prizes!</span>
+        </div>
+
+        <!-- Контейнер 3D подарункової коробки та призів -->
+        <div id="giftStage" class="scene-container relative w-full max-w-md h-[420px] sm:h-[470px] flex items-center justify-center cursor-pointer group">
+            
+            <!-- Світіння на фоні при відкритті -->
+            <div id="radialGlow" class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-violet-400/30 via-fuchsia-300/30 to-amber-200/40 blur-3xl transition-all duration-700 scale-75 opacity-60 group-hover:opacity-90"></div>
+
+            <!-- Обгортка всієї композиції -->
+            <div id="boxAssembly" class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center box-floating transition-transform duration-500">
+                
+                <!-- ПРИЗИ (Фото iPhone 16 та AirPods Pro 2), що вилітають з коробки -->
+                <div id="prizesContainer" class="prizes-wrapper absolute z-20 flex items-end justify-center w-[340px] sm:w-[460px] h-96 -top-24 sm:-top-28 pointer-events-none">
+                    
+                    <!-- Фото Айфону -->
+                    <img 
+                        src="https://i.postimg.cc/RhzD03cB/Znimok-ekrana-2026-11-26-o-22-16-13.png" 
+                        alt="iPhone 16" 
+                        onerror="this.src='https://placehold.co/220x420/f8f9fa/6d18f5?text=iPhone+16'"
+                        class="relative z-20 w-52 sm:w-64 h-auto max-h-96 object-contain transform -rotate-6 -translate-x-4 prize-photo-shadow transition-transform duration-500 hover:scale-105 pointer-events-auto cursor-pointer"
+                        title="iPhone 16"
+                    />
+
+                    <!-- Фото Навушників -->
+                    <img 
+                        src="https://i.postimg.cc/Xq0zvZ92/Znimok-ekrana-2026-12-01-o-08-58-22.png" 
+                        alt="Wireless Earbuds" 
+                        onerror="this.src='https://placehold.co/200x160/f8f9fa/6d18f5?text=AirPods'"
+                        class="relative z-30 w-44 sm:w-56 h-auto max-h-60 object-contain transform translate-x-3 -translate-y-4 prize-photo-shadow transition-transform duration-500 hover:scale-105 pointer-events-auto cursor-pointer"
+                        title="Wireless Earbuds"
+                    />
+                </div>
+
+                <!-- КРИШКА КОРОБКИ З ПОМАРАНЧЕВИМ БАНТОМ -->
+                <div class="box-lid absolute top-6 sm:top-7 z-30 w-56 sm:w-64 h-16 transition-all duration-700 ease-out">
+                    <!-- Об'ємний помаранчевий бант зверху -->
+                    <div class="absolute -top-11 left-1/2 -translate-x-1/2 w-40 h-14 flex items-center justify-center">
+                        <!-- Ліва петля банта -->
+                        <div class="w-16 h-11 ribbon-orange rounded-full transform -rotate-25 -mr-3 border border-amber-300/50"></div>
+                        <!-- Центральний вузол -->
+                        <div class="relative z-10 w-8 h-8 ribbon-orange rounded-xl shadow-md border border-amber-200/60"></div>
+                        <!-- Права петля банта -->
+                        <div class="w-16 h-11 ribbon-orange rounded-full transform rotate-25 -ml-3 border border-amber-300/50"></div>
+                    </div>
+
+                    <!-- Сама кришка -->
+                    <div class="relative w-full h-full rounded-2xl gift-lid-gradient overflow-hidden flex items-center justify-center">
+                        <!-- Вертикальна стрічка на кришці -->
+                        <div class="w-9 h-full ribbon-orange"></div>
+                        <!-- Блік на грані кришки -->
+                        <div class="absolute top-0 inset-x-0 h-2 bg-white/30"></div>
+                    </div>
+                </div>
+
+                <!-- ОСНОВА КОРОБКИ З НАПИСОМ SUPER DRAW -->
+                <div class="box-base relative z-20 mt-14 w-52 sm:w-60 h-44 sm:h-48 rounded-3xl gift-base-gradient transition-all duration-700 ease-out flex flex-col items-center justify-center overflow-hidden">
+                    <!-- Внутрішня порожнина (стає помітною при зльоті кришки) -->
+                    <div class="absolute top-0 inset-x-2 h-5 rounded-b-xl box-inner-glow opacity-85"></div>
+
+                    <!-- Вертикальна помаранчева стрічка на коробці (видна до відкриття або збоку) -->
+                    <div class="absolute top-0 right-10 w-8 h-full ribbon-orange opacity-90"></div>
+
+                    <!-- 3D Текст Phone box на передній грані -->
+                    <div class="relative z-10 transform -rotate-3 text-center select-none pr-4">
+                        <div class="font-display font-black text-2xl sm:text-3xl tracking-wider text-white drop-shadow-[0_3px_4px_rgba(35,0,90,0.6)] leading-none">
+                            PHONE
+                        </div>
+                        <div class="font-display font-bold text-xl sm:text-2xl tracking-widest text-white/95 drop-shadow-[0_3px_4px_rgba(35,0,90,0.6)] leading-tight mt-0.5">
+                            BOX
+                        </div>
+                    </div>
+
+                    <!-- М'який світловий рефлекс знизу -->
+                    <div class="absolute bottom-2 left-4 right-4 h-3 rounded-full bg-white/15 blur-sm"></div>
+                </div>
+
+                <!-- Тінь під коробкою на підлозі -->
+                <div class="box-floor-shadow absolute -bottom-6 w-44 h-6 rounded-full bg-violet-950/25 blur-md transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Панель керування та заклик до дії (CTA) -->
+        <div class="relative z-30 w-full max-w-md text-center mt-2 sm:mt-4">
+            <!-- Стан ДО відкриття коробки -->
+            <div id="preOpenControls" class="transition-all duration-300">
+                <h1 class="font-display font-black text-2xl sm:text-4xl text-slate-900 tracking-tight mb-2">
+                    Open your <span class="text-violet-600">Phone box</span>
+                </h1>
+            </div>
+
+            <!-- Стан ПІСЛЯ відкриття коробки -->
+            <div id="postOpenControls" class="hidden transition-all duration-500">
+                <div class="glass-panel rounded-3xl p-4 sm:p-5 mb-4 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-violet-600 bg-violet-100 px-2.5 py-1 rounded-lg">Grand Prize Bundle</span>
+                        <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> In Stock
+                        </span>
+                    </div>
+                    <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">
+                        Ipnone 18 burgundy 1 TB+ AirPods Pro
+                    </h2>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                        Register now and receive your personal prize!
+                    </p>
+                </div>
+
+                <div class="flex justify-center">
+                    <button id="claimPrizeBtn" class="w-full px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-display font-extrabold text-base sm:text-lg shadow-[0_12px_25px_rgba(249,115,22,0.4)] transform hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">
+                        Claim phone
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Футер з таймером до завершення -->
+    <footer class="relative z-20 w-full max-w-6xl mx-auto px-4 py-4 text-center text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div>© 2026 Phone box. All rights reserved.</div>
+        <div class="glass-panel px-3.5 py-1.5 rounded-xl font-medium text-violet-900">
+            Giveaway ends in: <span id="countdownTimer" class="font-display font-bold text-violet-700">04:59:42</span>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНЕ ВІКНО РЕЄСТРАЦІЇ КВИТКА -->
+    <div id="participateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-violet-100 transform transition-all">
+            <button id="closeModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+                ✕
+            </button>
+
+            <div id="formStep">
+                <form id="drawForm" class="space-y-4 pt-2">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your Name</label>
+                        <input type="text" id="userNameInput" required placeholder="Alex Morgan" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition text-slate-900 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Telegram or Email</label>
+                        <input type="text" id="userContactInput" required placeholder="@username or alex@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition text-slate-900 font-medium">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-display font-bold text-base shadow-lg shadow-violet-500/30 transition cursor-pointer">
+                        Confirm Entry ✨
+                    </button>
+                </form>
+            </div>
+
+            <!-- Екран успішної реєстрації квитка -->
+            <div id="ticketSuccessStep" class="hidden text-center py-2">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
+                    ✓
+                </div>
+                <h3 class="font-display font-black text-2xl text-slate-900 mb-1">You're In!</h3>
+                <p class="text-slate-600 text-sm mb-4">Your lucky entry ticket has been registered:</p>
+
+                <div class="p-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white mb-4 shadow-lg relative overflow-hidden">
+                    <div class="text-xs uppercase tracking-widest opacity-80 mb-1">PARTICIPANT TICKET</div>
+                    <div id="ticketCodeDisplay" class="font-display font-black text-2xl tracking-widest">#PB-84920</div>
+                    <div id="ticketOwnerDisplay" class="text-xs opacity-90 mt-1">Participant: Alex Morgan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЕ ВІКНО ПРАВИЛ -->
+    <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-violet-100">
+            <button id="closeRulesBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+                ✕
+            </button>
+            <h3 class="font-display font-black text-xl text-slate-900 mb-3">How does Phone box work?</h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+                <li class="flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center shrink-0 text-xs">1</span>
+                    <span>Unbox the virtual gift box to reveal this week's featured prizes.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+                    <span>Claim your free personal participant ticket number.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center shrink-0 text-xs">3</span>
+                    <span>Winners are selected automatically live once the countdown ends.</span>
+                </li>
+            </ul>
+            <button id="gotItRulesBtn" class="mt-5 w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm transition cursor-pointer">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Стан інтерактивної сцени та звуку
+         */
+        let isOpened = false;
+        let isAnimating = false;
+        let soundEnabled = true;
+
+        // Елементи DOM
+        const giftStage = document.getElementById('giftStage');
+        const boxAssembly = document.getElementById('boxAssembly');
+        const prizesContainer = document.getElementById('prizesContainer');
+        const radialGlow = document.getElementById('radialGlow');
+        const statusBadge = document.getElementById('statusBadge');
+        const preOpenControls = document.getElementById('preOpenControls');
+        const postOpenControls = document.getElementById('postOpenControls');
+        const claimPrizeBtn = document.getElementById('claimPrizeBtn');
+
+        // Звуковий синтезатор через Tone.js (без зовнішніх аудіофайлів)
+        function playUnboxSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                synth.volume.value = -8;
+
+                const now = Tone.now();
+                // Святковий мажорний арпеджіо-акорд при вильоті призів
+                synth.triggerAttackRelease('C5', '16n', now);
+                synth.triggerAttackRelease('E5', '16n', now + 0.07);
+                synth.triggerAttackRelease('G5', '16n', now + 0.14);
+                synth.triggerAttackRelease(['C6', 'E6'], '4n', now + 0.22);
+            } catch (err) {
+                console.warn('Audio unavailable:', err);
+            }
+        }
+
+        function playShakeSound() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                Tone.start();
+                const membrane = new Tone.MembraneSynth().toDestination();
+                membrane.volume.value = -12;
+                membrane.triggerAttackRelease('G2', '16n');
+            } catch (err) {}
+        }
+
+        // Перемикач звуку
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIconOn = document.getElementById('soundIconOn');
+        const soundIconOff = document.getElementById('soundIconOff');
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIconOn.classList.toggle('hidden', !soundEnabled);
+            soundIconOff.classList.toggle('hidden', soundEnabled);
+        });
+
+        /**
+         * Система конфетті на HTML5 Canvas (відтворює різнокольорові стрічки як у відео)
+         */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimationId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const confettiColors = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#a55eea', '#ff6b81', '#ffdd59'];
+
+        function spawnConfettiBurst() {
+            confettiPieces = [];
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight * 0.42;
+
+            for (let i = 0; i < 130; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 6 + Math.random() * 14;
+                confettiPieces.push({
+                    x: centerX,
+                    y: centerY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 6,
+                    sizeW: 6 + Math.random() * 7,
+                    sizeH: 10 + Math.random() * 10,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 14,
+                    gravity: 0.25 + Math.random() * 0.12,
+                    drag: 0.97,
+                    opacity: 1
+                });
+            }
+
+            if (!confettiAnimationId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                const p = confettiPieces[i];
+                p.vx *= p.drag;
+                p.vy = p.vy * p.drag + p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y > canvas.height + 30) {
+                    confettiPieces.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.sizeW / 2, -p.sizeH / 2, p.sizeW, p.sizeH);
+                ctx.restore();
+            }
+
+            if (confettiPieces.length > 0) {
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimationId = null;
+            }
+        }
+
+        /**
+         * Логіка відкриття подарункової коробки (кадри 00:00 -> 00:02 -> 00:03-00:07)
+         */
+        function triggerBoxOpen() {
+            if (isOpened || isAnimating) return;
+            isAnimating = true;
+
+            // Крок 1: Стискання та тремтіння коробки (кадр 00:02)
+            boxAssembly.classList.remove('box-floating');
+            boxAssembly.classList.add('box-shaking');
+            playShakeSound();
+
+            statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-violet-600 animate-ping"></span><span>Unboxing your gift...</span>`;
+
+            // Крок 2: Вибухове відкриття кришки, виліт призів та конфетті (кадри 00:03-00:07)
+            setTimeout(() => {
+                boxAssembly.classList.remove('box-shaking');
+                boxAssembly.classList.add('box-opened');
+                prizesContainer.classList.add('prizes-floating');
+
+                radialGlow.classList.remove('scale-75', 'opacity-60');
+                radialGlow.classList.add('scale-125', 'opacity-100');
+
+                playUnboxSound();
+                spawnConfettiBurst();
+
+                statusBadge.innerHTML = `<span class="text-base">🎉</span><span class="text-violet-900 font-bold">Congratulations! Prize bundle unlocked</span>`;
+
+                preOpenControls.classList.add('hidden');
+                postOpenControls.classList.remove('hidden');
+
+                isOpened = true;
+                isAnimating = false;
+            }, 680);
+        }
+
+        // Обробники кліків на сцену та кнопки
+        giftStage.addEventListener('click', () => {
+            if (!isOpened) {
+                triggerBoxOpen();
+            } else {
+                // Додатковий залп конфетті при кліку на відкриті призи
+                spawnConfettiBurst();
+            }
+        });
+
+        // Інтерактивний 3D-нахил при русі миші (паралакс)
+        document.addEventListener('mousemove', (e) => {
+            if (isAnimating) return;
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 35;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 35;
+            giftStage.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        /**
+         * Модальні вікна (Реєстрація квитка та Правила)
+         */
+        const participateModal = document.getElementById('participateModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const drawForm = document.getElementById('drawForm');
+        const formStep = document.getElementById('formStep');
+        const ticketSuccessStep = document.getElementById('ticketSuccessStep');
+        const ticketCodeDisplay = document.getElementById('ticketCodeDisplay');
+        const ticketOwnerDisplay = document.getElementById('ticketOwnerDisplay');
+
+        claimPrizeBtn.addEventListener('click', () => {
+            participateModal.classList.remove('hidden');
+            participateModal.classList.add('flex');
+        });
+
+        function closeParticipateModal() {
+            participateModal.classList.add('hidden');
+            participateModal.classList.remove('flex');
+        }
+
+        closeModalBtn.addEventListener('click', closeParticipateModal);
+
+        drawForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('userNameInput').value.trim();
+            const randomNum = Math.floor(10000 + Math.random() * 90000);
+            const ticketCode = `#PB-${randomNum}`;
+
+            ticketCodeDisplay.textContent = ticketCode;
+            ticketOwnerDisplay.textContent = `Participant: ${name}`;
+
+            formStep.classList.add('hidden');
+            ticketSuccessStep.classList.remove('hidden');
+            spawnConfettiBurst();
+            playUnboxSound();
+        });
+
+        // Модальне вікно правил
+        const rulesModal = document.getElementById('rulesModal');
+        const openRulesBtn = document.getElementById('openRulesBtn');
+        const closeRulesBtn = document.getElementById('closeRulesBtn');
+        const gotItRulesBtn = document.getElementById('gotItRulesBtn');
+
+        openRulesBtn.addEventListener('click', () => {
+            rulesModal.classList.remove('hidden');
+            rulesModal.classList.add('flex');
+        });
+
+        function closeRules() {
+            rulesModal.classList.add('hidden');
+            rulesModal.classList.remove('flex');
+        }
+
+        closeRulesBtn.addEventListener('click', closeRules);
+        gotItRulesBtn.addEventListener('click', closeRules);
+
+        /**
+         * Зворотний таймер розіграшу
+         */
+        let totalSeconds = 4 * 3600 + 59 * 60 + 42;
+        const countdownEl = document.getElementById('countdownTimer');
+
+        setInterval(() => {
+            if (totalSeconds <= 0) return;
+            totalSeconds--;
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            countdownEl.textContent = `${hrs}:${mins}:${secs}`;
+        }, 1000);
+    </script>
+</body>
+</html>
